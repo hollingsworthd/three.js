@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; font-src data:">
+<title>Scene Exporter · Three.js</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5f1;--ink:#202021;--muted:#706e6a;--rule:#dbdad4;--red:#d94721;--mono:ui-monospace,'SF Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}button,input,select{font:inherit;color:inherit}button,select,input[type=range],input[type=checkbox],input[type=color]{cursor:pointer}button{border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:560;background:none;padding:0}button:active{transform:translateY(1px)}button:hover{opacity:.82}button:disabled,select:disabled{opacity:.55;cursor:default}input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #fc9f7d;outline-offset:3px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{border-bottom:1px solid var(--rule)}.shell{max-width:1490px;margin:auto;padding:0 clamp(20px,4vw,70px)}nav,.row,.transport,.words,.brand,.left,.badge,.set{display:flex;align-items:center}nav,.row,.transport,.set{justify-content:space-between}nav{min-height:78px;gap:16px}.brand{font-size:20px;font-weight:680;letter-spacing:-.9px;gap:12px}.logo{height:34px;width:34px;color:var(--red);stroke-width:1.65}.badge{gap:6px;font-size:12px;color:var(--muted)}.badge svg{width:15px;height:15px}.words{gap:24px}.open{background:#fff;border:1px solid #d4d3ce;border-radius:8px;padding:9px 15px;box-shadow:0 1px 2px #00000005;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(24px,3vw,52px);padding:clamp(26px,4.5vh,60px) 0 26px;align-items:start}h1,h2,p{margin:0}h1{font-size:clamp(24px,2.5vw,37px);line-height:1.2;letter-spacing:-1.3px;font-weight:610;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}h2{font-size:19px;letter-spacing:-.5px;font-weight:635}#title{min-width:0}.left{gap:12px}.row{gap:18px}#scene{width:auto;max-width:44%;font-size:13px;background-color:transparent;border-color:#cfcec8}.toolbar{margin-bottom:20px;min-height:42px}
+section{min-width:0}.viewer{background:#1c1c21;overflow:hidden;border-radius:13px;box-shadow:0 4px 14px -9px #0b0b1160}.stage{aspect-ratio:1.6;position:relative;background:repeating-conic-gradient(#e6e5e2 0 25%,#f8f7f4 0 50%) 0/24px 24px}canvas{width:100%;height:100%;display:block;touch-action:none}canvas.grab{cursor:grab}canvas.grab:active{cursor:grabbing}.transport{color:#f5f5f5;padding:13px 17px;gap:15px;height:56px}.transport button{width:29px;height:30px;flex:none}.transport button svg{width:17px;height:17px;fill:currentColor}.transport output{font:12px var(--mono);color:#bdbcc4;white-space:nowrap;letter-spacing:-.35px}.transport b{color:white;font-weight:500}input[type=range]{accent-color:#f36743;width:100%;min-width:35px;height:5px;margin:0}#seek{appearance:none;border-radius:5px;background:linear-gradient(to right,#ff6943 var(--at,0%),#4a4b51 var(--at,0%))}#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:white;border-radius:50%}.more{font-size:12px;color:var(--muted);margin:15px 0 0;gap:12px;align-items:flex-start}.more strong{color:#474747;font-weight:570}
+aside{background:#fff;border:1px solid #e1dfd8;padding:23px;border-radius:13px;box-shadow:0 2px 5px -4px #33333315}fieldset{margin:0;padding:0;border:none;min-width:0}.segment{display:flex;border-radius:8px;padding:4px;background:#f1f0ed;margin:17px 0 18px;gap:2px}.segment button{flex:1;border-radius:6px;color:#716f6a;padding:6px 0;font-size:13px}.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #21212119;color:var(--ink)}.controls{display:grid;gap:14px}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.label,label{display:block;font-size:12px;color:#5e5d59;font-weight:530;min-width:0}select,input[type=number]{appearance:none;width:100%;padding:9px 27px 9px 11px;font-size:13px;border:1px solid var(--rule);color:#282827;background-color:white;font-weight:450;border-radius:7px;line-height:1.35;height:38px}select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23575555' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;text-overflow:ellipsis}label>select,label>input[type=number]{margin-top:5px}input[type=number]{padding-right:6px}.set{gap:10px}.set output{font:12px var(--mono);font-weight:500;color:#444}.set input{width:16px;height:16px;accent-color:var(--ink);margin:0}#looplabel{cursor:pointer}.sep{border:0;border-top:1px solid #e6e5e1;margin:19px 0 15px}.action{background:var(--red);border-radius:9px;width:100%;color:white;height:46px;font-size:14px;margin-top:15px}.action.cancel{background:#4a4b50}.estimate{font:12px var(--mono);color:#616059}.progress{height:4px;background:#eeedea;overflow:hidden;border-radius:4px;margin-top:12px}.progress div{height:100%;background:var(--red);width:0}#status{font-size:12px;color:var(--muted);margin-top:10px;text-align:center;overflow-wrap:anywhere}#status.error{color:#af2415}#last{display:block;text-align:center;margin-top:10px;color:#9c3718;font-size:13px;text-underline-offset:3px}#drop{position:fixed;inset:16px;background:#fffdf6ee;color:var(--ink);border:2px dashed var(--red);place-items:center;font-size:24px;font-weight:600;z-index:3;pointer-events:none;border-radius:15px;display:grid}[hidden]{display:none!important}
+@media(min-width:1150px) and (max-height:825px){main{padding-top:26px}.toolbar{margin-bottom:14px}.viewer{max-width:calc((100vh - 280px)*1.6);margin:auto}.controls{gap:10px}aside{padding:18px 22px}.segment{margin:14px 0}.sep{margin:16px 0}}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr);gap:22px}.shell{max-width:800px}.controls{grid-template-columns:1fr 1fr;align-items:end}.controls>.wide{grid-column:1/-1}nav{min-height:68px}.badge{display:none}.toolbar{margin-bottom:14px}}
+@media(max-width:560px){.brand{font-size:17px;gap:7px}.logo{width:27px;height:27px}.open{font-size:12px;padding:8px 11px}.controls{grid-template-columns:1fr}aside{padding:18px}.shell{padding:0 16px}.more{margin:12px 0 0;font-size:11px;display:block}.more strong{display:block;margin-bottom:4px}.toolbar{gap:9px}#scene{padding-left:8px;max-width:39%}h1{font-size:21px;letter-spacing:-.7px}.transport{height:48px;padding:10px;gap:9px}.transport output{font-size:11px}}
+</style>
+</head>
+<body>
+<header><nav class="shell"><div class="brand"><svg viewBox="0 0 32 32" class="logo"><path d="m16 2 13 7.4v13.2L16 30 3 22.6V9.4zM3 9.4l13 7.5 13-7.5M16 17v13"/><path d="m9.5 5.7 13 7.5v13M9.5 13.2v13m0-13L22.5 5.7"/></svg>Scene Exporter</div><div class="words"><span class="badge"><svg viewBox="0 0 24 24"><path d="M5 10V7a7 7 0 0 1 14 0v3M3 10h18v11H3zM12 14v3"/></svg>Files stay on this device</span><input hidden type="file" id="file" accept=".gltf,.glb"><button id="open" class="open"><svg viewBox="0 0 24 24"><path d="M3 18V21H21V18M12 16V3M6 9L12 3L18 9"/></svg>Open model</button></div></nav></header>
+<div class="shell">
+<main>
+<section>
+<div class="row toolbar"><h1 id="title">Beacon Island</h1><select id="scene" aria-label="Scene"><option value="island">Lighthouse</option><option value="flag">Fabric study</option></select></div>
+<div class="viewer">
+<div class="stage" id="stage"></div>
+<div class="transport"><button id="play" aria-label="Pause"><svg viewBox="0 0 20 20"><path id="playicon" d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button><input id="seek" type="range" min="0" max="10000" step="1" value="0" aria-label="Preview position"><output><b id="clock">0:00.00</b> / <span id="total">0:04.00</span></output></div>
+</div>
+<div class="row more"><strong id="caption">Live Three.js preview</strong><span id="hint">Drop a self-contained GLB or glTF file to load your own scene.</span></div>
+</section>
+<aside>
+<h2>Export settings</h2>
+<fieldset id="settings">
+<div class="segment"><button id="motion" aria-pressed="true">Animation</button><button id="still" aria-pressed="false">Still frame</button></div>
+<div class="controls">
+<label id="cliplabel" class="wide" hidden>Animation clip<select id="clip"></select></label>
+<label id="cameralabel">Camera<select id="camera"><option value="scene">Scene motion</option><option value="fixed">Fixed view</option><option value="orbit">Full orbit</option></select></label>
+<div class="pair" id="timing"><label>Duration (s)<input id="seconds" type="number" value="4" min=".05" max="60" step="any" required></label><label>Frame rate<select id="fps"><option value="12">12 fps</option><option value="24" selected>24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></label></div>
+<div class="pair"><label>Resolution<select id="width"><option value="480">480 × 300</option><option value="768" selected>768 × 480</option><option value="1024">1024 × 640</option><option value="1280">1280 × 800</option><option value="1920">1920 × 1200</option></select></label><label>Frame format<select id="format"><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select></label></div>
+<label id="bglabel" hidden>Background<select id="bg"><option value="#f0efeb">Porcelain</option><option value="#262830">Charcoal</option><option value="#ffffff">White</option><option value="alpha">Transparent</option></select></label>
+<div id="qlabel"><label for="quality" class="set">Image quality<output id="q">90%</output></label><input id="quality" type="range" min="20" max="100" value="90" style="margin-top:12px"></div>
+<label class="set" id="looplabel">Loop playback<input type="checkbox" id="loop" checked></label>
+</div>
+</fieldset>
+<hr class="sep"><div class="set estimate"><span id="frames">96 frames</span><span id="dim">16 ∶ 10</span></div>
+<div class="progress" hidden id="progress"><div id="bar"></div></div>
+<button id="export" class="action"><svg viewBox="0 0 24 24"><path d="M12 3V16M6 10L12 16L18 10M3 17V21H21V17"/></svg><span id="action">Export HTML</span></button>
+<p id="status" role="status">Standalone file · Zero playback scripts</p>
+<a id="last" hidden>Download again</a>
+</aside>
+</main>
+</div>
+<div id="drop" hidden>Open local model</div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
