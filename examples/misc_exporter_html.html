@@ -21,6 +21,10 @@
 	<body>
 		<div id="info">
 			<a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> - HTML + CSS export<br>
+			<select id="mode" aria-label="Export mode">
+				<option value="polygons">CSS polygons</option>
+				<option value="frames">Rendered frames</option>
+			</select>
 			<select id="fps" aria-label="Animation frame rate">
 				<option value="0">Still frame</option>
 				<option value="12">12 fps</option>
@@ -28,6 +32,7 @@
 				<option value="30">30 fps</option>
 			</select>
 			<a id="download" download="planet.html">Download HTML</a>
+			<span id="progress" role="status"></span>
 		</div>
 		<iframe title="Exported planet" sandbox></iframe>
 
@@ -100,21 +105,63 @@
 			const exporter = new HTMLExporter();
 			const preview = document.querySelector( 'iframe' );
 			const download = document.getElementById( 'download' );
+			const progress = document.getElementById( 'progress' );
+			const mode = document.getElementById( 'mode' );
 			const fps = document.getElementById( 'fps' );
+			let renderer;
 
+			mode.addEventListener( 'change', update );
 			fps.addEventListener( 'change', update );
 			update();
 
-			function update() {
+			async function update() {
 
 				const rate = Number( fps.value );
 				const options = rate > 0 ? { animation, fps: rate } : {};
-				const html = exporter.parse( scene, camera, options );
 
-				if ( download.href ) URL.revokeObjectURL( download.href );
+				mode.disabled = fps.disabled = download.hidden = true;
+				progress.textContent = '';
 
-				download.href = URL.createObjectURL( new Blob( [ html ], { type: 'text/html' } ) );
-				preview.src = download.href;
+				try {
+
+					let html;
+
+					if ( mode.value === 'frames' ) {
+
+						if ( ! renderer ) {
+
+							renderer = new THREE.WebGLRenderer( { antialias: true } );
+							renderer.setSize( 800, 500 );
+
+						}
+
+						html = await exporter.parseAsync( scene, camera, {
+							...options, renderer,
+							onProgress: ( count, total ) => progress.textContent = `${ count } / ${ total }`
+						} );
+
+					} else {
+
+						html = exporter.parse( scene, camera, options );
+
+					}
+
+					if ( download.href ) URL.revokeObjectURL( download.href );
+
+					download.href = URL.createObjectURL( new Blob( [ html ], { type: 'text/html' } ) );
+					preview.src = download.href;
+					download.hidden = false;
+					progress.textContent = '';
+
+				} catch ( error ) {
+
+					progress.textContent = error.message;
+
+				} finally {
+
+					mode.disabled = fps.disabled = false;
+
+				}
 
 			}
 

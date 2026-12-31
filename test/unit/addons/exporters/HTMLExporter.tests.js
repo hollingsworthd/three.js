@@ -1,9 +1,9 @@
-import { assert, describe, test } from 'vitest';
+import { assert, describe, expect, test } from 'vitest';
 
 import {
 	AmbientLight, AnimationClip, BufferGeometry, DirectionalLight, Float32BufferAttribute,
 	Mesh, MeshBasicMaterial, MeshLambertMaterial, NumberKeyframeTrack, OrthographicCamera,
-	PerspectiveCamera, PlaneGeometry, Scene
+	PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer
 } from 'three';
 import { HTMLExporter } from '../../../../examples/jsm/exporters/HTMLExporter.js';
 
@@ -101,6 +101,82 @@ describe( 'Addons', () => {
 				assert.match( html, /50(?:\.0+)?%\s*\{[^}]*polygon\(/ );
 				assert.notMatch( html, /<script/i );
 				assert.strictEqual( mesh.position.x, 0.25 );
+
+			} );
+
+			test( 'captures rendered pixels, including the final pose for one-shot playback', async () => {
+
+				const { scene, camera, mesh } = createScene();
+				const renderer = new WebGLRenderer();
+				renderer.setSize( 16, 16 );
+
+				try {
+
+					const track = new NumberKeyframeTrack( 'triangle.position[x]', [ 0, 1 ], [ 2, 0 ] );
+					const animation = new AnimationClip( 'enter', 1, [ track ] );
+					const html = await new HTMLExporter().parseAsync( scene, camera, {
+						renderer, animation, fps: 2, loop: false, type: 'image/png'
+					} );
+
+					assert.notMatch( html, /<script|<canvas|https?:/i );
+					assert.include( html, 'steps(2) forwards' );
+					assert.include( html, 'prefers-reduced-motion' );
+
+					const doc = new DOMParser().parseFromString( html, 'text/html' );
+					const context = document.createElement( 'canvas' ).getContext( '2d' );
+					const pixels = [];
+
+					for ( const frame of doc.images ) {
+
+						const image = new Image();
+						image.src = frame.src;
+						await image.decode();
+						context.drawImage( image, 0, 0 );
+						pixels.push( context.getImageData( 8, 8, 1, 1 ).data[ 0 ] );
+
+					}
+
+					assert.deepEqual( pixels, [ 0, 0, 255 ] );
+					assert.strictEqual( mesh.position.x, 0 );
+
+				} finally {
+
+					renderer.dispose();
+
+				}
+
+			} );
+
+			test( 'samples custom rendering at fixed intervals and restores the pose on cancellation', async () => {
+
+				const { scene, camera, mesh } = createScene();
+				const track = new NumberKeyframeTrack( 'triangle.position[x]', [ 0, 1 ], [ 0, 2 ] );
+				const animation = new AnimationClip( 'move', 1, [ track ] );
+				const renderer = { domElement: new OffscreenCanvas( 8, 8 ) };
+				const context = renderer.domElement.getContext( '2d' );
+				const controller = new AbortController();
+				const samples = [];
+
+				const result = new HTMLExporter().parseAsync( scene, camera, {
+					renderer, animation, fps: 4, signal: controller.signal,
+					async render( time, delta ) {
+
+						await Promise.resolve();
+						samples.push( [ time, delta, mesh.position.x ] );
+						context.fillRect( 0, 0, 8, 8 );
+
+					},
+					onProgress( completed, total ) {
+
+						assert.strictEqual( total, 4 );
+						if ( completed === 2 ) controller.abort();
+
+					}
+				} );
+
+				await expect( result ).rejects.toMatchObject( { name: 'AbortError' } );
+				assert.deepEqual( samples, [[ 0, 0, 0 ], [ 0.25, 0.25, 0.5 ]] );
+				assert.strictEqual( mesh.position.x, 0 );
 
 			} );
 
